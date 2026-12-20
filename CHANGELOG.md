@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- List the folders and files with the most net growth (#75).
+
 ### Changed
 
 - The directory plugin's skills ask the user before they run the `codegrowth` command at all (#240).
