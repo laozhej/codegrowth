@@ -1,10 +1,10 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
-import { fmtNum, fmtPct, pctChange } from './format.js';
+import { fmtNum, fmtPct, pctChange, sparkText, fmtSigned } from './format.js';
 import { growthChartSvg } from './sparkline.js';
 import { sinceReleaseText } from './since-release.js';
 import { unusualPoints } from './alerts.js';
-import { assertInsideRepoReal } from './config.js';
+import { HISTORY_WINDOWS, assertInsideRepoReal } from './config.js';
 
 export const START = '<!-- codegrowth:start -->';
 export const END = '<!-- codegrowth:end -->';
@@ -18,7 +18,11 @@ export function summaryLine(snap, sinceRelease = null) {
   const t = last.totals;
   const parts = [`**Code size:** ${fmtNum(t.total)} lines`];
   if (sinceRelease) parts[0] += ` (${sinceReleaseText(sinceRelease)})`;
-  else if (pts.length > 1) parts[0] += ` (${fmtPct(pctChange(first.totals.total, t.total))} since ${first.label})`;
+  else if (pts.length > 1) {
+    const windowLabel = HISTORY_WINDOWS[snap.window]?.label;
+    const period = windowLabel ? `in the last ${windowLabel}` : `since ${first.label}`;
+    parts[0] += ` (${fmtPct(pctChange(first.totals.total, t.total))} ${period})`;
+  }
   parts.push(`source ${fmtNum(t.source)}`, `tests ${fmtNum(t.tests)}`);
   if (last.deps) parts.push(`${last.deps} deps`);
   return parts.join(' · ');
@@ -44,6 +48,10 @@ export function renderBlock(snap, { rows = 5, sparkline = null, notes = [], sinc
     // so the block renders anywhere Markdown does and plugin reviewers see no HTML.
     const alt = 'Code size over time by category';
     lines.push(`![${alt}](${sparkline.light}#gh-light-mode-only)![${alt}](${sparkline.dark}#gh-dark-mode-only)`);
+  }
+  if (pts.length > 1 && pts.some((p) => p.deps !== pts[0].deps)) {
+    const delta = pts.at(-1).deps - pts.at(-2).deps;
+    lines.push('Dependencies: ' + sparkText(pts.map((p) => p.deps)) + ' ' + pts.at(-1).deps + ' (' + fmtSigned(delta) + ' since ' + pts.at(-2).label + ')');
   }
   lines.push('', `| ${label} | Source | Tests | Docs | Total |`, '|:--|--:|--:|--:|--:|');
   shown.forEach((p, i) => {
