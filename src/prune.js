@@ -5,7 +5,7 @@
 // tree (so uncommitted agent output is included):
 //   - duplicate files (identical content)
 //   - duplicated code blocks (normalized, line-window hashing)
-//   - files nothing seems to import (JS/TS, Python, and Go internal packages)
+//   - files nothing seems to import (JS/TS, Python, Go internal packages and Rust modules)
 //   - declared dependencies nothing seems to import (npm, Python, Go and Rust)
 //   - the biggest recent additions (from the snapshot)
 // It also lists dedicated tools (knip, depcheck, vulture, ...) that fit the
@@ -255,6 +255,49 @@ function unreferencedGoFiles(root, files) {
   return out;
 }
 
+// Rust module declarations that load a file: `mod foo;`, `pub mod foo;`,
+// `pub(crate) mod foo;`. Inline modules (`mod foo { ... }`) load no file.
+// Matching raw text is deliberate: a `mod foo;` inside a comment or string
+// counts as a reference, which can only hide a suggestion, never invent one.
+export function rustMods(text) {
+  const out = [];
+  for (const m of text.matchAll(/\bmod\s+(?:r#)?([A-Za-z_][A-Za-z0-9_]*)\s*;/g)) out.push(m[1]);
+  return out;
+}
+
+// Rust source files under a crate's src/ that no `mod name;` anywhere in the
+// repo declares. Conservative, like the Go check: crate roots (main.rs,
+// lib.rs, mod.rs), binaries (src/bin/), tests, benches and examples are
+// never flagged, and a repo using #[path = "..."] or include!() is skipped
+// entirely, because those load files this check cannot follow. Matching by
+// module name alone can miss a dead file whose name is declared in another
+// crate; a miss is fine, a false positive is not.
+function unreferencedRustFiles(files) {
+  const cargo = files.filter((f) => posix.basename(f.path) === 'Cargo.toml');
+  if (!cargo.length) return [];
+  // A custom [[bin]]/[lib] path in Cargo.toml loads a file with no mod.
+  const cargoText = cargo.map((f) => f.text).join('\n');
+  const declared = new Set();
+  for (const f of files) {
+    if (ext(f.path) !== 'rs') continue;
+    if (/#\[\s*path\s*=/.test(f.text) || /\binclude!\s*\(/.test(f.text)) return [];
+    for (const name of rustMods(f.text)) declared.add(name);
+  }
+  const out = [];
+  for (const f of files) {
+    if (f.category !== 'source' || ext(f.path) !== 'rs') continue;
+    const segs = f.path.split('/');
+    if (!segs.includes('src')) continue;
+    if (segs.some((seg) => ['bin', 'tests', 'benches', 'examples'].includes(seg))) continue;
+    const stem = posix.basename(f.path, '.rs');
+    if (['main', 'lib', 'mod', 'build'].includes(stem)) continue;
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(stem) || /_test$/.test(stem) || /^test_/.test(stem)) continue;
+    if (declared.has(stem) || cargoText.includes(posix.basename(f.path))) continue;
+    out.push({ path: f.path, lines: f.lines });
+  }
+  return out;
+}
+
 function stripExt(p) {
   return p.replace(/\.[^./]+$/, '');
 }
@@ -327,6 +370,7 @@ export function unreferencedFiles(root, files) {
     out.push({ path: f.path, lines: f.lines });
   }
   out.push(...unreferencedGoFiles(root, files));
+  out.push(...unreferencedRustFiles(files));
   return out.sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path));
 }
 
