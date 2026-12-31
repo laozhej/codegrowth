@@ -23,6 +23,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- Removed repeated settings keys and the duplicate GitHub Action workflow from the documentation (#291).
 - Internal: remove duplicate brand images (#290).
 - Internal: share a helper for Git commands that may fail (#293).
 - Internal: share per-file growth calculations (#292).
