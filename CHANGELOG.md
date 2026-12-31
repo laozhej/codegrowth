@@ -2,6 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]\n\n- Validate the directory plugin with its profile (#247).
 ## [Unreleased]\n\n- Verify release tag and stable after publishing (#250).
 ## [Unreleased]\n\n- Confirm the published npm version (#251).
 
