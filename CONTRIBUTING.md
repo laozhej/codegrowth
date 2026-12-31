@@ -74,7 +74,7 @@ Tests build throwaway git repos with dated commits (`test/fixture.js`), so you c
   `MANIFESTS` in [`src/deps.js`](src/deps.js). See `countGoMod` for a
   small, text-only example.
 - **Unreferenced files:** language-specific import readers such as
-  `jsSpecifiers`, `pyImports` and `goImports` live in
+  `jsSpecifiers`, `pyImports`, `goImports` and `rustMods` live in
   [`src/prune.js`](src/prune.js). Only suggest files when you can check
   how they are referenced; a false positive is worse than a missed suggestion.
 - **Tests and docs:** add representative cases to
