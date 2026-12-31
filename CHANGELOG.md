@@ -5,9 +5,13 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 - Remove duplicate brand images (#290).
+- Share per-file growth calculations (#292).
 
 ### Added
 
+- Show net growth per week or 30-day month with `snapshot --rate` (#73).
+
+- List the folders and files with the most net growth (#75).
 - Guard every directory-policy refusal from docs/RELEASING.md step 6 in tests: no README at any depth in `directory-plugin/`, no `homepage`/`privacyPolicyUrl`/`author.url` in its plugin.json, and no skill or agent instructing Claude to run another tool or package (#248).
 - Document settings and their overrides in one reference (#91).
 - Show dependency history and changes separately (#76).
@@ -16,6 +20,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - Internal: remove duplicate brand images (#290).
+- Internal: share per-file growth calculations (#292).
 - The directory plugin's skills ask the user before they run the `codegrowth` command at all (#240).
 - The directory plugin's snapshot skill no longer saves a setting when the user turns down the README chart and no longer points to the GitHub Action. Both directory skills say that they only use a `codegrowth` command already on the machine, add nothing, and that the commands stay local (#240).
 
