@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]\n\n- Verify release tag and stable after publishing (#250).
 ## [Unreleased]\n\n- Confirm the published npm version (#251).
 
+- Remove duplicate brand images (#290).
 - Share per-file growth calculations (#292).
 
 ### Added
@@ -18,6 +19,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- Internal: remove duplicate brand images (#290).
 - Internal: share a helper for Git commands that may fail (#293).
 - Internal: share per-file growth calculations (#292).
 - The directory plugin's skills ask the user before they run the `codegrowth` command at all (#240).
