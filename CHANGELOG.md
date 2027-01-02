@@ -2,11 +2,21 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [Unreleased]\n\n- Validate the directory plugin with its profile (#247).
+## [Unreleased]\n\n- Verify release tag and stable after publishing (#250).
+## [Unreleased]\n\n- Confirm the published npm version (#251).
+
+- Remove duplicate brand images (#290).
+- Share per-file growth calculations (#292).
 
 - Share counting and path helpers (#289).
 
 ### Added
+
+- `prune` finds Rust files nothing loads: `.rs` files under a crate's `src/` that no `mod name;` in the repo declares. Crate roots, `src/bin/` binaries, tests, benches and examples are never flagged, and a repo using `#[path = "..."]` or `include!()` is skipped entirely (#34).
+
+- Show net growth per week or 30-day month with `snapshot --rate` (#73).
+- `npm run bump -- x.y.z` sets the version in package.json, the plugin manifest and the docs/usage.md Action pin, renames the CHANGELOG Unreleased section and rebuilds docs/index.html; `directory-plugin/` is only bumped with `--directory`. The Release check now also verifies docs/index.html and the usage pin (#245).
 
 - Guard every directory-policy refusal from docs/RELEASING.md step 6 in tests: no README at any depth in `directory-plugin/`, no `homepage`/`privacyPolicyUrl`/`author.url` in its plugin.json, and no skill or agent instructing Claude to run another tool or package (#248).
 - Document settings and their overrides in one reference (#91).
@@ -16,6 +26,10 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - Internal: share counting and path helpers (#289).
+- Removed repeated settings keys and the duplicate GitHub Action workflow from the documentation (#291).
+- Internal: remove duplicate brand images (#290).
+- Internal: share a helper for Git commands that may fail (#293).
+- Internal: share per-file growth calculations (#292).
 - The directory plugin's skills ask the user before they run the `codegrowth` command at all (#240).
 - The directory plugin's snapshot skill no longer saves a setting when the user turns down the README chart and no longer points to the GitHub Action. Both directory skills say that they only use a `codegrowth` command already on the machine, add nothing, and that the commands stay local (#240).
 
